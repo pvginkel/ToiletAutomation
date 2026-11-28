@@ -168,7 +168,7 @@ Jenkinsfile and the IoT Support model shipped with the skeleton. Only the first 
       is supported".
     - Its sources are recorded "mono, 48 kHz, 128 kbit/s" (§4.3).
 - **esp-audio-support's host tests run from this repo's `kc project test`.** esp-libs has no
-  gates or CI of its own, and Intercom's gate adds the same step when it migrates.
+  gates or CI of its own. Intercom has migrated, and its gate runs the same step.
 
 ## How every phase runs
 

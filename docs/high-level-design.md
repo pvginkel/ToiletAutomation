@@ -23,7 +23,7 @@ KubeCoder environment is in
    advertises its endpoint and format the way an intercom does (§5).
 3. **The audio code moves into esp-libs, not into this repo.** A new component,
    `esp-audio-support`, is extracted from Intercom's playback path and generalised (§5). This
-   project is its first consumer. Intercom moves onto it later, as a separate change.
+   project is its first consumer. Intercom moved onto it later, as a separate change.
 4. **The device reports, and Home Assistant decides.** The device is a set of HA MQTT entities:
    sensors (motion, the VOC index) and actuators (the fan relay, the volume). Occupancy, the
    fan's logic and when the sound plays are HA automations. The device and IntercomServer never
@@ -165,9 +165,8 @@ parameter, never from `esp_timer`. The test build fails on an ESP-IDF include.
   own: the silence it writes after the last block drains its DMA, so the last samples play out
   before the clocks stop.
 - **A played-samples tap.** It is a callback with each block's samples and the time its first one
-  plays, and a reset when the output starts or stops. Intercom can feed its AEC reference from it
-  when it migrates. That coupling is the only thing tying Intercom's playback to its microphone
-  path.
+  plays, and a reset when the output starts or stops. Intercom feeds its AEC reference from it.
+  That coupling is the only thing tying Intercom's playback to its microphone path.
 - **AutoVolume stays optional.** It is off here. IntercomServer evens out the loudness between
   tracks, and the volume sets the listening level.
 - **The volume.** It is a setting from 0 to 1, exposed as HA's Volume `number` in steps of 0.05.
@@ -207,10 +206,20 @@ Intercom's shape, through esp-mqtt-support's `on_create_configuration`, under
 Intercom's `support.{h,cpp}` duplicates `esp-support` macros, so the extracted code uses
 `esp-support` instead.
 
-**Intercom keeps its own copy until it migrates.** The migration changes Intercom's behaviour
-(gap fill), so it is tested on the intercoms in a change of its own. `esp-libs` is shared and
-consumed at `main` by every firmware's build. A new component is purely additive, so adding it
-cannot break SonosDisplay or Intercom.
+**Intercom has migrated.** It moved onto the component on 2026-11-28 (Intercom `e41bc86`), in a
+change of its own, because the move changes how it plays (gap fill, the grace, the volume). The
+component gained three things for it:
+
+- `send()` from the player's port. IntercomServer takes an intercom's microphone only from the
+  endpoint it advertises, so the microphone leaves from the port the stream comes in on.
+- A handler of a change of playing, on the output's task. Intercom publishes `playing` to HA from
+  it.
+- The DMA sized in time, `dma_ms`. The default, 30 ms, is the 240 frames this board played with
+  at 48 kHz. At 16 kHz those were 90 ms, and Intercom keeps 90 ms for now.
+
+`esp-libs` is shared and consumed at `main` by every firmware's build, so a change to the
+component reaches both firmwares. This repo's `kc project test` and Intercom's both run its host
+tests.
 
 ## 6. Motion and presence
 
