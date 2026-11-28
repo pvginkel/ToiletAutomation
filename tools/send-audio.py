@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Streams mono 16-bit PCM at 48 kHz to a ToiletAutomation device over UDP, as IntercomServer does.
+"""Streams mono 16-bit PCM (48 kHz, or --rate) to a ToiletAutomation or Intercom device over UDP, as IntercomServer does.
 
 The wire format is the device's (docs/high-level-design.md, section 5): each datagram is a 4-byte
 big-endian counter, then 16-bit little-endian PCM. The pacing is IntercomServer's ambient player's
@@ -11,6 +11,9 @@ big-endian counter, then 16-bit little-endian PCM. The pacing is IntercomServer'
 - a stall of more than 60 ms resets the stopwatch, rather than sending what is late in a burst;
 - each chunk goes out as datagrams of at most 1468 bytes of PCM.
 
+The sample rate is 48 kHz, or what --rate says, such as 16000 for the Intercom: a 20 ms chunk is then
+640 bytes, one packet. A WAV must match the rate, and the test signal is generated at it.
+
 A chunk splits into packets of equal length: at 48 kHz, 1920 bytes are two packets of 960. Today's
 IntercomServer fills each packet to 1468 bytes first, which makes 1468 and 452, and --split greedy
 does the same. From a KubeCoder pod, the device then gets most short packets before the long one
@@ -19,7 +22,7 @@ for it, the stream's mean packet, and cuts the 1468-byte packets to that, so the
 and runs dry every half second. Packets of one length arrive in order, and a lost one's place is
 exact.
 
-What it streams is a mono 16-bit 48 kHz WAV, or with --test-signal a generated one: slow held
+What it streams is a mono 16-bit WAV at the rate, or with --test-signal a generated one: slow held
 chords that crossfade into each other, for a listener to judge clicks and dropouts, at about
 IntercomServer's loudness target of -20 LUFS.
 
@@ -32,6 +35,7 @@ Python's standard library only.
     tools/send-audio.py --host 10.1.1.20 --test-signal 300
     tools/send-audio.py --host 10.1.1.20 --drop 0.01 --test-signal 300
     tools/send-audio.py --host 10.1.1.20 music.wav
+    tools/send-audio.py --host 10.1.1.21 --rate 16000 --test-signal 300
 """
 
 import argparse
@@ -74,15 +78,16 @@ FADE_SECONDS = 0.5
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Stream mono 16-bit 48 kHz PCM to a ToiletAutomation device over UDP, as IntercomServer does."
+        description="Stream mono 16-bit PCM to a ToiletAutomation or Intercom device over UDP, as IntercomServer does."
     )
     parser.add_argument("--host", required=True, help="the device's address, such as 10.1.1.20")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"the device's audioUdpPort ({DEFAULT_PORT})")
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("wav", nargs="?", help="a mono 16-bit 48 kHz WAV")
+    source.add_argument("wav", nargs="?", help="a mono 16-bit WAV at the --rate")
     source.add_argument(
         "--test-signal", type=float, metavar="SECONDS", help="stream this many seconds of generated held chords instead"
     )
+    parser.add_argument("--rate", type=int, default=SAMPLE_RATE, metavar="HZ", help=f"the sample rate ({SAMPLE_RATE})")
     parser.add_argument("--drop", type=float, default=0.0, metavar="P", help="drop each packet with this probability")
     parser.add_argument(
         "--reorder",
@@ -106,6 +111,8 @@ def parse_args():
         value = getattr(args, name)
         if not 0.0 <= value < 1.0:
             parser.error(f"--{name} is a probability from 0 to below 1")
+    if args.rate < 1000 or args.rate % 50:
+        parser.error("--rate is a sample rate in Hz, a multiple of 50 so a 20 ms chunk is whole samples")
     if args.test_signal is not None and args.test_signal <= 0:
         parser.error("--test-signal takes a length in seconds above 0")
     if not 0 <= args.counter <= 0xFFFFFFFF:
@@ -284,7 +291,9 @@ def stream(args, pcm):
 
 
 def main():
+    global SAMPLE_RATE
     args = parse_args()
+    SAMPLE_RATE = args.rate
 
     if args.test_signal is not None:
         print(f"Generating {args.test_signal:g} s of held chords", flush=True)
