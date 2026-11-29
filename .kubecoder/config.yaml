@@ -14,6 +14,12 @@ services:
 capabilities:
   github: rw
 
+secrets:
+  # IoT Support's admin API, through the Keycloak client iotsupport-agent (/kubecoder:iotsupport):
+  # the device models, the devices' configurations and their coredumps.
+  IOTSUPPORT_CLIENT_ID: iotsupport-agent-client-id
+  IOTSUPPORT_CLIENT_SECRET: iotsupport-agent-client-secret
+
 tools:
   # ESP-IDF 5.5.3: `cexec esp-idf idf.py build`.
   - use: esp-idf
