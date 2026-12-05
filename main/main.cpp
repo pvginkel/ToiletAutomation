@@ -5,7 +5,7 @@
 
 LOG_TAG(main);
 
-// The relay is off at boot (docs/high-level-design.md, decision 5). Nothing drives GPIO4 while
+// The relay is off at boot (docs/high-level-design.md, decision 5). Nothing drives RELAY_GPIO while
 // the chip is in reset (docs/hardware-bring-up.md), so the pin is driven low before anything else
 // runs, esp-mdm included.
 static void drive_relay_off() {

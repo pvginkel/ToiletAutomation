@@ -13,17 +13,19 @@ check: the speaker, the relay's output and the PIR reacting to a hand.
 
 ## Pins
 
-Read off the schematic's netlist. The Waveshare ESP32-S3-Tiny's pin names are GPIO numbers.
+The PCB's pins, as the operator gave them on 2026-12-05. The Waveshare ESP32-S3-Tiny's pin names
+are GPIO numbers. The experimental board the bring-up ran on was wired to the schematic's earlier
+pins, given in the last column. The GPIO numbers in the sections below are those.
 
-| Net | GPIO | Part and pin |
-|---|---|---|
-| `PIR_OUT` | 1 | HC-SR602 OUT |
-| `AIRQ_SCL` | 2 | SEN0394 (SGP40) SCL |
-| `AIRQ_SDA` | 3 | SEN0394 (SGP40) SDA |
-| `RELAY` | 4 | 1 kΩ to the S8050's base, which R2 (10 kΩ) pulls to GND. The S8050 switches the G5Q-1A's coil, with a 1N4148 across it |
-| `SPEAKER_DATA` | 16 | MAX98357 DIN |
-| `SPEAKER_SCK` | 17 | MAX98357 BCLK |
-| `SPEAKER_WS` | 18 | MAX98357 LRC |
+| Net | GPIO | Part and pin | Experimental board |
+|---|---|---|---|
+| `RELAY` | 1 | 1 kΩ to the S8050's base, which R2 (10 kΩ) pulls to GND. The S8050 switches the G5Q-1A's coil, with a 1N4148 across it | 4 |
+| `SPEAKER_WS` | 12 | MAX98357 LRC | 18 |
+| `SPEAKER_SCK` | 13 | MAX98357 BCLK | 17 |
+| `SPEAKER_DATA` | 14 | MAX98357 DIN | 16 |
+| `AIRQ_SDA` | 16 | SEN0394 (SGP40) SDA | 3 |
+| `AIRQ_SCL` | 17 | SEN0394 (SGP40) SCL | 2 |
+| `PIR_OUT` | 18 | HC-SR602 OUT | 1 |
 
 Power: the HC-SR602 and the SEN0394 run on 3V3. The MAX98357, the relay coil and the module run
 on 5V.

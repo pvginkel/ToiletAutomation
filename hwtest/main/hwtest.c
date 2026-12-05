@@ -28,13 +28,13 @@
 
 // The pins, from schematic/ToiletAutomation (the Waveshare ESP32-S3-Tiny's pin names are GPIO
 // numbers).
-#define PIN_PIR_OUT GPIO_NUM_1       // HC-SR602 OUT
-#define PIN_AIRQ_SCL GPIO_NUM_2      // SEN0394 (SGP40) SCL
-#define PIN_AIRQ_SDA GPIO_NUM_3      // SEN0394 (SGP40) SDA
-#define PIN_RELAY GPIO_NUM_4         // 1K -> S8050 base -> G5Q-1A coil
-#define PIN_SPEAKER_DATA GPIO_NUM_16 // MAX98357 DIN
-#define PIN_SPEAKER_SCK GPIO_NUM_17  // MAX98357 BCLK
-#define PIN_SPEAKER_WS GPIO_NUM_18   // MAX98357 LRC
+#define PIN_PIR_OUT GPIO_NUM_18      // HC-SR602 OUT
+#define PIN_AIRQ_SCL GPIO_NUM_17     // SEN0394 (SGP40) SCL
+#define PIN_AIRQ_SDA GPIO_NUM_16     // SEN0394 (SGP40) SDA
+#define PIN_RELAY GPIO_NUM_1         // 1K -> S8050 base -> G5Q-1A coil
+#define PIN_SPEAKER_DATA GPIO_NUM_14 // MAX98357 DIN
+#define PIN_SPEAKER_SCK GPIO_NUM_13  // MAX98357 BCLK
+#define PIN_SPEAKER_WS GPIO_NUM_12   // MAX98357 LRC
 
 #define SGP40_ADDR 0x59
 #define SAMPLE_RATE 48000
